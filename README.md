@@ -88,6 +88,24 @@ adb -s emulator-5554 shell pm enable com.ldmnq.launcher3
 
 LDPlayer also runs helper programs on the **Windows** side (for example the `ldplayerpartner` executables). This script only cleans the Android side. If your firewall or antivirus still flags LDPlayer traffic, you can block the flagged domain in your firewall or hosts file; do that at your own discretion.
 
+### Popup ads drawn by LDPlayer itself
+
+You may still see an occasional image popup (a game promo) over an instance's screen. It is **not** an Android app, so `debloat.ps1` can't remove it: `ldplayerpartner.exe` fetches a popup config and image from LDPlayer's servers, and `dnplayer.exe` draws it as a Windows overlay on top of the emulator. You can tell it apart because an `adb exec-out screencap` of the instance does not contain it. See `LDPlayer9\log\ldpartner.log` (`background_popup_view`, `imageUrl`).
+
+A DNS-level block (AdGuard Home, Pi-hole, router) is the least invasive fix. Add:
+
+```
+||ad.ldplayer.net^
+```
+
+Notes:
+
+- Popup images are served from `res.ldrescdn.com`. That host also serves LDPlayer installer downloads, so it is **not** blocked here, to keep the update feature working. Block it only if you accept that tradeoff.
+- Left alone on purpose: `apien.ldmnq.com` (LDPlayer's API, used by the update check).
+- `sg-datahub.changzhi.top` is telemetry rather than ads; block it if you want, it does not affect popups.
+- Which host triggers the popup is based on log and DNS timing, not proven. If popups persist, check your DNS query log around the time one appears.
+- A popup image already cached in `%APPDATA%\XuanZhi9\cache` can still be shown once.
+
 ## License
 
 [MIT](LICENSE)
